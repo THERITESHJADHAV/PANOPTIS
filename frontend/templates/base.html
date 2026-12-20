@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PANOPTIS — AI-Powered PC Investigator{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-icon"><i class="bi bi-eye-fill"></i></div>
+            <div>
+                <div class="brand-title">PANOPTIS</div>
+                <div class="brand-subtitle">PC Investigator</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav nav flex-column">
+            <div class="nav-section-label">Core</div>
+            <a class="nav-link {% if active_page == 'overview' %}active{% endif %}" href="/">
+                <i class="bi bi-grid-1x2-fill"></i> Overview
+            </a>
+            <a class="nav-link {% if active_page == 'assistant' %}active{% endif %}" href="/assistant">
+                <i class="bi bi-stars"></i> AI Assistant
+            </a>
+
+            <div class="nav-section-label">Diagnostics</div>
+            <a class="nav-link {% if active_page == 'storage' %}active{% endif %}" href="/storage">
+                <i class="bi bi-hdd-fill"></i> Storage
+            </a>
+            <a class="nav-link {% if active_page == 'performance' %}active{% endif %}" href="/performance">
+                <i class="bi bi-speedometer2"></i> Performance
+            </a>
+            <a class="nav-link {% if active_page == 'processes' %}active{% endif %}" href="/processes">
+                <i class="bi bi-cpu-fill"></i> Processes
+            </a>
+            <a class="nav-link {% if active_page == 'startup' %}active{% endif %}" href="/startup">
+                <i class="bi bi-power"></i> Startup Apps
+            </a>
+            <a class="nav-link {% if active_page == 'network' %}active{% endif %}" href="/network">
+                <i class="bi bi-wifi"></i> Network
+            </a>
+
+            <div class="nav-section-label">Records &amp; Config</div>
+            <a class="nav-link {% if active_page == 'history' %}active{% endif %}" href="/history">
+                <i class="bi bi-clock-history"></i> Investigation History
+            </a>
+            <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="/settings">
+                <i class="bi bi-gear-fill"></i> Settings
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25 px-2">
+            <div class="small text-secondary">
+                <i class="bi bi-shield-lock-fill text-success me-1"></i>
+                Read-Only Architecture
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="h6 mb-0 fw-semibold">{% block page_heading %}System Overview{% endblock %}</h1>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="readonly-pill">
+                    <i class="bi bi-shield-check"></i> Strictly Read-Only
+                </span>
+            </div>
+        </header>
+
+        <main class="page-body">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<!-- Mobile Offcanvas Sidebar -->
+<div class="offcanvas offcanvas-start bg-dark text-light" tabindex="-1" id="mobileSidebar">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+        <h5 class="offcanvas-title">PANOPTIS</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <nav class="sidebar-nav nav flex-column">
+            <a class="nav-link" href="/"><i class="bi bi-grid-1x2-fill"></i> Overview</a>
+            <a class="nav-link" href="/assistant"><i class="bi bi-stars"></i> AI Assistant</a>
+            <a class="nav-link" href="/storage"><i class="bi bi-hdd-fill"></i> Storage</a>
+            <a class="nav-link" href="/performance"><i class="bi bi-speedometer2"></i> Performance</a>
+            <a class="nav-link" href="/processes"><i class="bi bi-cpu-fill"></i> Processes</a>
+            <a class="nav-link" href="/startup"><i class="bi bi-power"></i> Startup Apps</a>
+            <a class="nav-link" href="/network"><i class="bi bi-wifi"></i> Network</a>
+            <a class="nav-link" href="/history"><i class="bi bi-clock-history"></i> Investigation History</a>
+            <a class="nav-link" href="/settings"><i class="bi bi-gear-fill"></i> Settings</a>
+        </nav>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

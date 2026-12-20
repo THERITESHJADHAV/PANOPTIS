@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block page_heading %}Settings &amp; Security Policy{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panoptis-card h-100">
+            <h3 class="h6 fw-semibold mb-3">Gemini AI Configuration</h3>
+            <div class="mb-3 small">
+                <span class="text-secondary">API Key Status:</span>
+                <span id="api-status-badge" class="badge bg-secondary ms-1">Checking...</span>
+                <div class="text-secondary mt-1" id="api-key-masked"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small text-secondary">Gemini Model</label>
+                <input type="text" id="gemini-model-input" class="form-control" placeholder="gemini-3.5-flash-lite">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small text-secondary">Update Runtime Gemini API Key (optional)</label>
+                <input type="password" id="gemini-key-input" class="form-control" placeholder="Leave blank to keep .env key">
+                <div class="form-text text-secondary">Never displayed in plaintext after saving. Prefer setting <code>GEMINI_API_KEY</code> in <code>.env</code>.</div>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="save-settings-btn" class="btn btn-accent btn-sm">Save Settings</button>
+                <button id="test-ai-btn" class="btn btn-outline-info btn-sm">Test AI Connection</button>
+            </div>
+            <div id="settings-feedback" class="small mt-3"></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="panoptis-card h-100">
+            <h3 class="h6 fw-semibold mb-3">Read-Only Security &amp; Local Storage</h3>
+            <p class="small text-secondary">
+                PANOPTIS enforces a strict read-only architecture. It cannot delete files, modify registry keys,
+                terminate processes, or run arbitrary terminal commands.
+            </p>
+            <ul class="small text-secondary mb-3" id="db-counts-list">
+                <li>Loading database statistics...</li>
+            </ul>
+            <button id="clear-history-btn" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash me-1"></i> Clear Local Investigation History
+            </button>
+            <div class="form-text text-secondary mt-2">Only removes PANOPTIS SQLite records. Never touches Windows files.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const feedback = document.getElementById("settings-feedback");
+
+    async function loadSettings() {
+        const res = await fetch("/api/settings");
+        const data = await res.json();
+        const badge = document.getElementById("api-status-badge");
+        badge.textContent = data.gemini_configured ? "Configured" : "Not Configured";
+        badge.className = `badge ms-1 ${data.gemini_configured ? "bg-success" : "bg-warning text-dark"}`;
+        document.getElementById("api-key-masked").textContent = data.gemini_key_masked ? `Key: ${data.gemini_key_masked}` : "";
+        document.getElementById("gemini-model-input").value = data.gemini_model || "";
+
+        const c = data.database_counts;
+        document.getElementById("db-counts-list").innerHTML = `
+            <li>Investigations saved: <strong>${c.investigations}</strong></li>
+            <li>Evidence records: <strong>${c.evidence_records}</strong></li>
+            <li>Chat messages: <strong>${c.chat_messages}</strong></li>
+            <li>System snapshots: <strong>${c.system_snapshots}</strong></li>
+        `;
+    }
+
+    document.getElementById("save-settings-btn").addEventListener("click", async () => {
+        const body = {
+            gemini_model: document.getElementById("gemini-model-input").value.trim(),
+            gemini_api_key: document.getElementById("gemini-key-input").value.trim()
+        };
+        const res = await fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            document.getElementById("gemini-key-input").value = "";
+            feedback.innerHTML = `<span class="text-success">Settings updated.</span>`;
+            loadSettings();
+        }
+    });
+
+    document.getElementById("test-ai-btn").addEventListener("click", async () => {
+        feedback.innerHTML = `<span class="text-info">Testing Gemini API connection...</span>`;
+        const res = await fetch("/api/settings/test-ai", { method: "POST" });
+        const data = await res.json();
+        feedback.innerHTML = data.ok
+            ? `<span class="text-success">${data.message}</span>`
+            : `<span class="text-warning">${data.message || "AI connection not available."}</span>`;
+    });
+
+    document.getElementById("clear-history-btn").addEventListener("click", async () => {
+        if (!confirm("Clear all locally stored PANOPTIS investigations, chat logs, and snapshots?")) return;
+        const res = await fetch("/api/settings/clear-history", { method: "POST" });
+        if (res.ok) {
+            loadSettings();
+            alert("Local investigation history cleared.");
+        }
+    });
+
+    loadSettings();
+});
+</script>
+{% endblock %}

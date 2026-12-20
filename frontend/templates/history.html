@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page_heading %}Investigation History{% endblock %}
+
+{% block content %}
+<div class="panoptis-card mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <input type="text" id="history-search" class="form-control" placeholder="Search past investigations...">
+        </div>
+        <div class="col-md-6 text-md-end small text-secondary" id="history-count">Loading history...</div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="panoptis-card">
+            <h3 class="h6 fw-semibold mb-3">Saved Investigations</h3>
+            <div id="history-list" class="d-flex flex-column gap-2"></div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="panoptis-card" id="history-detail-panel">
+            <div class="text-secondary small">Select an investigation from the list to inspect its full evidence-based report.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

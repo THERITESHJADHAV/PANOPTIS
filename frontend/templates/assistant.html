@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block page_heading %}AI Investigation Assistant{% endblock %}
+
+{% block content %}
+<div class="panoptis-card mb-3">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="quick-prompt-btn" data-prompt="Why is my C drive full?">Why is my C drive full?</button>
+        <button class="quick-prompt-btn" data-prompt="What is consuming my RAM?">What is consuming my RAM?</button>
+        <button class="quick-prompt-btn" data-prompt="Why is my computer running slowly?">Why is my computer running slowly?</button>
+        <button class="quick-prompt-btn" data-prompt="Which applications launch automatically at startup?">Startup apps check</button>
+        <button class="quick-prompt-btn" data-prompt="Give me a complete report of my system health.">Complete PC health report</button>
+    </div>
+
+    <div id="chat-container" class="chat-container mb-3">
+        <div class="chat-bubble-ai">
+            <div class="fw-semibold mb-1"><i class="bi bi-stars text-primary me-1"></i> PANOPTIS Assistant</div>
+            <p class="mb-0 small text-secondary">
+                Ask any question about your Windows PC. I will select approved read-only diagnostic tools,
+                collect real system measurements, and explain the findings clearly.
+            </p>
+        </div>
+    </div>
+
+    <div id="investigation-status" class="small text-info mb-2 d-none">
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        <span id="investigation-stage-text">Investigating system...</span>
+    </div>
+
+    <form id="chat-form" class="d-flex gap-2">
+        <input type="text" id="chat-input" class="form-control" placeholder="Ask PANOPTIS about your PC (e.g. Why is my RAM usage high?)" required>
+        <button type="submit" id="chat-send-btn" class="btn btn-accent px-4">
+            <i class="bi bi-send-fill me-1"></i> Investigate
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% endblock %}
