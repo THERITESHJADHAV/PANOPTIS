@@ -4,6 +4,7 @@ from pathlib import Path
 from flask import Flask
 from config import Config, INSTANCE_DIR
 from backend.database.db import init_db
+from backend.services.monitoring_service import monitoring_service
 from backend.routes.dashboard_routes import dashboard_bp
 from backend.routes.system_routes import system_bp
 from backend.routes.assistant_routes import assistant_bp
@@ -26,6 +27,9 @@ def create_app(config_class=Config) -> Flask:
     # Initialize SQLite database
     init_db(app)
 
+    # Start shared background monitoring service once
+    monitoring_service.start()
+
     # Register blueprints
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(system_bp)
@@ -39,4 +43,4 @@ def create_app(config_class=Config) -> Flask:
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)

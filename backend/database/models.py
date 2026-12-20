@@ -16,12 +16,12 @@ class Investigation(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     user_query = db.Column(db.Text, nullable=False)
-    investigation_type = db.Column(db.String(64), nullable=False, default="general")
+    investigation_type = db.Column(db.String(64), nullable=False, default="general", index=True)
     title = db.Column(db.String(200), nullable=False, default="System Investigation")
     status = db.Column(db.String(32), nullable=False, default="completed")
     summary = db.Column(db.Text, nullable=False, default="")
     report_json = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=_utcnow, index=True)
 
     evidence_items = db.relationship(
         "InvestigationEvidence",
@@ -106,7 +106,7 @@ class SystemSnapshot(db.Model):
     cpu_usage = db.Column(db.Float, nullable=False)
     memory_usage = db.Column(db.Float, nullable=False)
     disk_usage = db.Column(db.Float, nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=_utcnow, index=True)
 
     def to_dict(self) -> dict:
         return {

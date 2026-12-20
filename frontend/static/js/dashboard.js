@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function refreshOverview() {
         try {
-            const res = await fetch("/api/system/overview");
+            const res = await fetch("/api/dashboard/snapshot");
             if (!res.ok) return;
             const data = await res.json();
 
@@ -40,7 +40,8 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("sys-arch").textContent = sys.architecture;
 
             const pill = document.getElementById("health-pill");
-            pill.textContent = `PC Health: ${health.overall_status}`;
+            const freshness = PanoptisUI.formatFreshness(data.cache_meta);
+            pill.textContent = `PC Health: ${health.overall_status} · ${freshness}`;
             pill.className = `badge rounded-pill px-3 py-2 health-badge-${health.overall_level}`;
             document.getElementById("health-disclaimer").textContent = health.disclaimer;
 
@@ -79,7 +80,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    refreshOverview();
     loadRecentHistory();
-    setInterval(refreshOverview, 5000);
+    PanoptisUI.createPoller(refreshOverview, 2000);
 });

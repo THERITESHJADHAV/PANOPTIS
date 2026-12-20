@@ -1,8 +1,6 @@
-"""Google Gen AI SDK client wrapper for PANOPTIS."""
+"""Google Gen AI SDK client wrapper for PANOPTIS (lazy-loaded for fast startup)."""
 
 import os
-from google import genai
-from google.genai import types
 
 
 class GeminiClientError(RuntimeError):
@@ -19,15 +17,20 @@ class GeminiClient:
             raise GeminiClientError(
                 "GEMINI_API_KEY is not configured. Please add it to .env or Settings."
             )
+        # Lazy import avoids ~2s cold startup penalty when AI is not yet used
+        from google import genai
+
         self._client = genai.Client(api_key=self.api_key)
 
     def generate(
         self,
         contents: list,
-        tools: list[types.Tool] | None = None,
+        tools: list | None = None,
         system_instruction: str | None = None,
     ):
         """Call Gemini generate_content with optional tools and system instruction."""
+        from google.genai import types
+
         config = types.GenerateContentConfig(
             system_instruction=system_instruction,
             tools=tools,

@@ -8,14 +8,16 @@
             <label class="form-label small text-secondary">Select Drive</label>
             <select id="drive-select" class="form-select"></select>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-5">
             <label class="form-label small text-secondary">Directory Path to Analyze (Read-Only)</label>
             <input type="text" id="scan-path-input" class="form-control" placeholder="e.g. C:\Users\YourName\Downloads">
         </div>
-        <div class="col-md-3 d-grid">
-            <button id="run-scan-btn" class="btn btn-accent">
+        <div class="col-md-4 d-flex gap-2">
+            <button id="run-scan-btn" class="btn btn-accent flex-grow-1">
                 <i class="bi bi-search me-1"></i> Analyze Storage
             </button>
+            <button id="cancel-scan-btn" class="btn btn-outline-warning d-none">Cancel</button>
+            <button id="run-dup-btn" class="btn btn-outline-info" title="Scan for duplicate files (SHA-256)">Duplicates</button>
         </div>
     </div>
     <div id="scan-status" class="small text-secondary mt-2"></div>

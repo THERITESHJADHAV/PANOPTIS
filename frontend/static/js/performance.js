@@ -33,7 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    document.getElementById("refresh-perf-btn").addEventListener("click", refreshPerf);
-    refreshPerf();
-    setInterval(refreshPerf, 5000);
+    const poller = PanoptisUI.createPoller(refreshPerf, 2000);
+    document.getElementById("refresh-perf-btn").addEventListener("click", () => poller.trigger());
 });

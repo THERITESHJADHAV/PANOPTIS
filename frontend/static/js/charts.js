@@ -1,12 +1,12 @@
 /**
- * Reusable Chart.js helpers for PANOPTIS dark theme.
+ * Reusable Chart.js and polling/freshness helpers for PANOPTIS.
  */
 window.PanoptisCharts = {
     defaultOptions(unit = "%") {
         return {
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 250 },
+            animation: { duration: 200 },
             plugins: {
                 legend: {
                     labels: { color: "#94A3B8", boxWidth: 12 }
@@ -59,6 +59,56 @@ window.PanoptisCharts = {
             chart.data.labels.shift();
             chart.data.datasets[0].data.shift();
         }
-        chart.update();
+        chart.update("none");
+    }
+};
+
+window.PanoptisUI = {
+    formatFreshness(cacheMeta) {
+        if (!cacheMeta || cacheMeta.age_seconds === null || cacheMeta.age_seconds === undefined) {
+            return "Data unavailable";
+        }
+        const age = Math.round(cacheMeta.age_seconds);
+        if (cacheMeta.refreshing) {
+            return `Refreshing... (last updated ${age}s ago)`;
+        }
+        if (cacheMeta.is_stale) {
+            return `Showing cached results (${age}s ago)`;
+        }
+        return age <= 2 ? "Live" : `Live · updated ${age}s ago`;
+    },
+
+    /**
+     * Visibility-aware, non-overlapping poller.
+     * Pauses when browser tab is hidden and resumes immediately when visible.
+     */
+    createPoller(asyncFn, intervalMs) {
+        let inFlight = false;
+        let timerId = null;
+
+        async function tick() {
+            if (document.hidden || inFlight) return;
+            inFlight = true;
+            try {
+                await asyncFn();
+            } finally {
+                inFlight = false;
+            }
+        }
+
+        function start() {
+            tick();
+            if (timerId) clearInterval(timerId);
+            timerId = setInterval(tick, intervalMs);
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) {
+                tick();
+            }
+        });
+
+        start();
+        return { trigger: tick };
     }
 };

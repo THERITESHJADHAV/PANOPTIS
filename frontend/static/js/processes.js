@@ -8,13 +8,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const q = encodeURIComponent(searchInput.value.trim());
         const sort = sortSelect.value;
         const res = await fetch(`/api/system/processes?limit=150&sort_by=${sort}&search=${q}`);
+        if (!res.ok) return;
         const data = await res.json();
 
-        countEl.textContent = `Showing ${data.returned_count} of ${data.total_count} processes (Read-Only)`;
+        const freshness = PanoptisUI.formatFreshness(data.cache_meta);
+        countEl.textContent = `Showing ${data.returned_count} of ${data.total_count} processes · ${freshness} (Read-Only)`;
         tbody.innerHTML = (data.processes || []).map(p => `
             <tr>
                 <td><code>${p.pid}</code></td>
-                <td title="${p.exe || ''}">${p.name}</td>
+                <td>${p.name}</td>
                 <td>${p.cpu_percent}%</td>
                 <td>${p.memory_formatted} (${p.memory_percent}%)</td>
                 <td><span class="badge bg-secondary bg-opacity-25 text-light">${p.status}</span></td>
@@ -22,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("") || `<tr><td colspan="5" class="text-secondary">No matching processes found.</td></tr>`;
     }
 
-    searchInput.addEventListener("input", loadProcesses);
-    sortSelect.addEventListener("change", loadProcesses);
-    loadProcesses();
+    const poller = PanoptisUI.createPoller(loadProcesses, 3000);
+    searchInput.addEventListener("input", () => poller.trigger());
+    sortSelect.addEventListener("change", () => poller.trigger());
 });

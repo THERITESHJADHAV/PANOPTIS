@@ -22,10 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
-    function appendAiReportBubble(report) {
-        const el = document.createElement("div");
-        el.className = "chat-bubble-ai";
-
+    function renderReportHtml(report) {
         const toolsHtml = (report.tools_used || []).map(t => `<span class="tool-chip me-1 mb-1 d-inline-block">${escapeHtml(t)}</span>`).join("");
         const findingsHtml = (report.findings || []).length
             ? `<div class="mt-3"><div class="small fw-semibold text-info mb-1">Measured Findings</div><ul class="small mb-0">${report.findings.map(f => `<li>${escapeHtml(f)}</li>`).join("")}</ul></div>`
@@ -51,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
             `
             : "";
 
-        el.innerHTML = `
+        return `
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-semibold"><i class="bi bi-stars text-primary me-1"></i> ${escapeHtml(report.title || "Investigation Report")}</div>
                 <span class="badge bg-secondary bg-opacity-25 text-light">${escapeHtml(report.investigation_type || "general")}</span>
@@ -63,16 +60,6 @@ document.addEventListener("DOMContentLoaded", () => {
             ${limitsHtml}
             ${evidenceHtml}
         `;
-        chatContainer.appendChild(el);
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-
-    function appendErrorBubble(msg) {
-        const el = document.createElement("div");
-        el.className = "chat-bubble-ai border-danger";
-        el.innerHTML = `<div class="text-danger fw-semibold mb-1">Investigation Error</div><div class="small">${escapeHtml(msg)}</div>`;
-        chatContainer.appendChild(el);
-        chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
     async function submitQuestion(question) {
@@ -83,23 +70,67 @@ document.addEventListener("DOMContentLoaded", () => {
         chatInput.value = "";
         sendBtn.disabled = true;
         statusBox.classList.remove("d-none");
-        stageText.textContent = "Sending question to PANOPTIS AI orchestrator & running read-only diagnostics...";
+        stageText.textContent = "Starting investigation...";
+
+        // Create a live AI bubble that shows evidence as soon as tools finish
+        const aiBubble = document.createElement("div");
+        aiBubble.className = "chat-bubble-ai";
+        aiBubble.innerHTML = `<div class="small text-secondary">Collecting diagnostic evidence...</div>`;
+        chatContainer.appendChild(aiBubble);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+        const liveEvidence = [];
 
         try {
-            const res = await fetch("/api/assistant/chat", {
+            const res = await fetch("/api/assistant/chat/stream", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ message: trimmed, conversation_id: conversationId })
             });
-            const data = await res.json();
-            if (!res.ok) {
-                appendErrorBubble(data.error || "Request failed.");
-            } else {
-                conversationId = data.conversation_id || conversationId;
-                appendAiReportBubble(data);
+
+            if (!res.ok || !res.body) {
+                const errData = await res.json().catch(() => ({}));
+                aiBubble.classList.add("border-danger");
+                aiBubble.innerHTML = `<div class="text-danger fw-semibold mb-1">Investigation Error</div><div class="small">${escapeHtml(errData.error || "Request failed.")}</div>`;
+                return;
+            }
+
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
+
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split("\n");
+                buffer = lines.pop() || "";
+
+                for (const line of lines) {
+                    if (!line.trim()) continue;
+                    const ev = JSON.parse(line);
+                    if (ev.type === "stage") {
+                        stageText.textContent = ev.stage;
+                    } else if (ev.type === "evidence") {
+                        liveEvidence.push(ev.evidence);
+                        const chips = liveEvidence.map(e => `<span class="tool-chip me-1">${escapeHtml(e.tool_name)}</span>`).join("");
+                        aiBubble.innerHTML = `
+                            <div class="small text-info mb-1">Evidence collected (${liveEvidence.length}): ${chips}</div>
+                            <div class="small text-secondary">Waiting for AI explanation...</div>
+                        `;
+                    } else if (ev.type === "report") {
+                        conversationId = ev.report.conversation_id || conversationId;
+                        aiBubble.innerHTML = renderReportHtml(ev.report);
+                    } else if (ev.type === "error") {
+                        aiBubble.classList.add("border-danger");
+                        aiBubble.innerHTML = `<div class="text-danger fw-semibold mb-1">Investigation Error</div><div class="small">${escapeHtml(ev.error)}</div>`;
+                    }
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
             }
         } catch (err) {
-            appendErrorBubble(err.message);
+            aiBubble.classList.add("border-danger");
+            aiBubble.innerHTML = `<div class="text-danger fw-semibold mb-1">Investigation Error</div><div class="small">${escapeHtml(err.message)}</div>`;
         } finally {
             sendBtn.disabled = false;
             statusBox.classList.add("d-none");
@@ -117,7 +148,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Auto-run if ?q=... was passed from the Overview page
     const params = new URLSearchParams(window.location.search);
     const initialQ = params.get("q");
     if (initialQ) {
