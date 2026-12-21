@@ -21,6 +21,10 @@ class Investigation(db.Model):
     status = db.Column(db.String(32), nullable=False, default="completed")
     summary = db.Column(db.Text, nullable=False, default="")
     report_json = db.Column(db.Text, nullable=True)
+    primary_root_cause = db.Column(db.String(200), nullable=True)
+    severity = db.Column(db.String(32), nullable=True)
+    evidence_score = db.Column(db.Integer, nullable=True)
+    duration_ms = db.Column(db.Float, nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=_utcnow, index=True)
 
     evidence_items = db.relationship(
@@ -38,6 +42,10 @@ class Investigation(db.Model):
             "title": self.title,
             "status": self.status,
             "summary": self.summary,
+            "primary_root_cause": self.primary_root_cause,
+            "severity": self.severity,
+            "evidence_score": self.evidence_score,
+            "duration_ms": self.duration_ms,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
         if include_details:

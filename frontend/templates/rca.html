@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block page_heading %}Root Cause Analysis{% endblock %}
+
+{% block content %}
+<div class="panoptis-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">AI Root Cause Analysis (RCA)</h2>
+            <p class="text-secondary small mb-0">
+                Correlates CPU, RAM, disk, network, processes, and startup data to rank the most likely performance bottleneck.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="rca-analyze-btn" class="btn btn-accent">
+                <i class="bi bi-activity me-1"></i> Analyze System Performance
+            </button>
+            <button id="rca-refresh-btn" class="btn btn-outline-secondary d-none" title="Force fresh analysis">
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Real Backend Stage Progress -->
+    <div id="rca-progress-box" class="mt-3 d-none">
+        <div class="d-flex justify-content-between small mb-1">
+            <span id="rca-stage-label" class="text-info fw-medium">Collecting system metrics...</span>
+            <span id="rca-stage-step" class="text-secondary">Step 1 / 6</span>
+        </div>
+        <div class="progress" style="height: 8px; background: #0B0F19;">
+            <div id="rca-progress-bar" class="progress-bar bg-info progress-bar-striped progress-bar-animated" style="width: 16%"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Container -->
+<div id="rca-results-container" class="d-none">
+    <!-- Primary Root Cause Card -->
+    <div class="panoptis-card mb-4" id="rca-primary-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+                <div class="metric-label">Primary Root Cause</div>
+                <h3 class="h4 fw-bold mb-1" id="rca-primary-title">--</h3>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span id="rca-severity-badge" class="badge rounded-pill px-3 py-2">--</span>
+                <span class="badge bg-dark border border-secondary px-3 py-2" id="rca-score-badge">Score: --/100</span>
+            </div>
+        </div>
+        <p class="mb-2" id="rca-primary-explanation">--</p>
+        <div class="d-flex flex-wrap gap-3 small text-secondary">
+            <span id="rca-timestamp">--</span>
+            <span id="rca-source-badge">--</span>
+            <span id="rca-duration">--</span>
+            <a id="rca-history-link" href="/history" class="text-decoration-none d-none">View in History</a>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="panoptis-card h-100">
+                <h4 class="h6 fw-semibold mb-3">Root Cause Ranking (Evidence Score / 100)</h4>
+                <div style="height: 230px;"><canvas id="rcaRankingChart"></canvas></div>
+                <div class="small text-secondary mt-2">Rule-based evidence scores (not statistical probabilities).</div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panoptis-card h-100">
+                <h4 class="h6 fw-semibold mb-3">Top Resource-Contributing Processes</h4>
+                <div style="height: 230px;"><canvas id="rcaProcessChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evidence, Factors, Recommendations -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="panoptis-card h-100">
+                <h4 class="h6 fw-semibold text-info mb-3">Supporting Evidence</h4>
+                <ul class="small mb-0" id="rca-evidence-list"></ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panoptis-card h-100">
+                <h4 class="h6 fw-semibold text-warning mb-3">Contributing Factors</h4>
+                <ul class="small mb-0" id="rca-factors-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="panoptis-card h-100">
+                <h4 class="h6 fw-semibold text-success mb-3">Safe Manual Recommendations</h4>
+                <ul class="small mb-0" id="rca-recs-list"></ul>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="panoptis-card h-100">
+                <h4 class="h6 fw-semibold text-secondary mb-3">Limitations &amp; Uncertainty</h4>
+                <ul class="small text-secondary mb-0" id="rca-limits-list"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/rca.js') }}"></script>
+{% endblock %}

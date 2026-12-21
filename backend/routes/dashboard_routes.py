@@ -15,6 +15,11 @@ def assistant_page():
     return render_template("assistant.html", active_page="assistant")
 
 
+@dashboard_bp.route("/rca")
+def rca_page():
+    return render_template("rca.html", active_page="rca")
+
+
 @dashboard_bp.route("/storage")
 def storage_page():
     return render_template("storage.html", active_page="storage")

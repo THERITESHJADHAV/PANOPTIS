@@ -4,6 +4,7 @@ import atexit
 import os
 import threading
 import time
+from collections import deque
 import psutil
 
 from backend.services.cache_service import CacheService
@@ -41,6 +42,12 @@ class MonitoringService:
         self._proc_thread: threading.Thread | None = None
         self._start_lock = threading.Lock()
         self._proc_cache: dict[int, psutil.Process] = {}
+        self._history_lock = threading.Lock()
+        self._history_buffer: deque[dict] = deque(maxlen=60)
+        self._prev_disk_io = None
+        self._prev_disk_ts = None
+        self._prev_net_io = None
+        self._prev_net_ts = None
 
     def start(self) -> None:
         """Start the background monitoring loops once (safe across repeated calls)."""
@@ -125,9 +132,71 @@ class MonitoringService:
 
     def _collect_network_stats(self) -> None:
         try:
-            self.cache.set("network_stats", get_network_stats())
+            stats = get_network_stats()
+            now = time.monotonic()
+            net_mbps = 0.0
+            if "bytes_sent" in stats and "bytes_recv" in stats:
+                total_bytes = stats["bytes_sent"] + stats["bytes_recv"]
+                if self._prev_net_io is not None and self._prev_net_ts is not None:
+                    dt = max(0.1, now - self._prev_net_ts)
+                    delta = max(0, total_bytes - self._prev_net_io)
+                    net_mbps = round((delta * 8.0) / (dt * 1_000_000.0), 2)
+                self._prev_net_io = total_bytes
+                self._prev_net_ts = now
+            stats["throughput_mbps"] = net_mbps
+            self.cache.set("network_stats", stats)
         except Exception as exc:
             self.cache.set_error("network_stats", str(exc))
+
+    def _collect_disk_io(self) -> None:
+        try:
+            counters = psutil.disk_io_counters()
+            now = time.monotonic()
+            if counters is None:
+                self.cache.set("disk_io", None)
+                return
+            read_mb_s = 0.0
+            write_mb_s = 0.0
+            total_mb_s = 0.0
+            total_bytes = counters.read_bytes + counters.write_bytes
+            if self._prev_disk_io is not None and self._prev_disk_ts is not None:
+                dt = max(0.1, now - self._prev_disk_ts)
+                read_delta = max(0, counters.read_bytes - self._prev_disk_io[0])
+                write_delta = max(0, counters.write_bytes - self._prev_disk_io[1])
+                read_mb_s = round(read_delta / (dt * 1024 * 1024), 2)
+                write_mb_s = round(write_delta / (dt * 1024 * 1024), 2)
+                total_mb_s = round((read_delta + write_delta) / (dt * 1024 * 1024), 2)
+            self._prev_disk_io = (counters.read_bytes, counters.write_bytes)
+            self._prev_disk_ts = now
+            self.cache.set(
+                "disk_io",
+                {
+                    "read_mb_s": read_mb_s,
+                    "write_mb_s": write_mb_s,
+                    "total_mb_s": total_mb_s,
+                    "read_count": counters.read_count,
+                    "write_count": counters.write_count,
+                },
+            )
+        except (NotImplementedError, OSError):
+            self.cache.set("disk_io", None)
+        except Exception as exc:
+            self.cache.set_error("disk_io", str(exc))
+
+    def _record_history_sample(self) -> None:
+        cpu = (self.cache.get("cpu") or {}).get("data") or {}
+        mem = (self.cache.get("memory") or {}).get("data") or {}
+        dio = (self.cache.get("disk_io") or {}).get("data") or {}
+        net = (self.cache.get("network_stats") or {}).get("data") or {}
+        sample = {
+            "ts": time.time(),
+            "cpu_percent": cpu.get("overall_percent"),
+            "memory_percent": mem.get("percent"),
+            "disk_io_mb_s": dio.get("total_mb_s") if isinstance(dio, dict) else None,
+            "net_mbps": net.get("throughput_mbps") if isinstance(net, dict) else None,
+        }
+        with self._history_lock:
+            self._history_buffer.append(sample)
 
     def _collect_network_interfaces(self) -> None:
         try:
@@ -200,6 +269,8 @@ class MonitoringService:
 
             if now - last_runs["network_stats"] >= 1.0:
                 self._collect_network_stats()
+                self._collect_disk_io()
+                self._record_history_sample()
                 last_runs["network_stats"] = now
 
             if now - last_runs["disks"] >= 10.0:
@@ -272,6 +343,18 @@ class MonitoringService:
             return entry
         self._collect_battery()
         return self.cache.get("battery", max_age_seconds=CACHE_TTLS["battery"]) or {"data": None, "is_stale": True}
+
+    def get_disk_io(self) -> dict:
+        entry = self.cache.get("disk_io", max_age_seconds=3.0)
+        if entry is not None:
+            return entry
+        self._collect_disk_io()
+        return self.cache.get("disk_io", max_age_seconds=3.0) or {"data": None, "is_stale": True}
+
+    def get_recent_history(self, window_seconds: int = 60) -> list[dict]:
+        cutoff = time.time() - window_seconds
+        with self._history_lock:
+            return [s for s in self._history_buffer if s["ts"] >= cutoff]
 
     def get_self_overhead(self) -> dict:
         """Report memory and CPU usage of the PANOPTIS process itself."""
