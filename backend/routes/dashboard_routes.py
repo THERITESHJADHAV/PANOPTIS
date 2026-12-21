@@ -20,6 +20,11 @@ def rca_page():
     return render_template("rca.html", active_page="rca")
 
 
+@dashboard_bp.route("/recommendations")
+def recommendations_page():
+    return render_template("recommendations.html", active_page="recommendations")
+
+
 @dashboard_bp.route("/storage")
 def storage_page():
     return render_template("storage.html", active_page="storage")

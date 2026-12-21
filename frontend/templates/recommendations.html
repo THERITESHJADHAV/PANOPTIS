@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block page_heading %}AI Recommendations{% endblock %}
+
+{% block content %}
+<!-- Summary Overview Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl">
+        <div class="panoptis-card">
+            <div class="metric-label">Active</div>
+            <div class="metric-value" id="sum-active">0</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="panoptis-card">
+            <div class="metric-label text-danger">Critical</div>
+            <div class="metric-value text-danger" id="sum-critical">0</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="panoptis-card">
+            <div class="metric-label text-warning">High</div>
+            <div class="metric-value" style="color:#F97316;" id="sum-high">0</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-6 col-xl">
+        <div class="panoptis-card">
+            <div class="metric-label text-warning">Medium</div>
+            <div class="metric-value text-warning" id="sum-medium">0</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="panoptis-card">
+            <div class="metric-label text-success">Completed / Resolved</div>
+            <div class="metric-value text-success" id="sum-done">0</div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate & Progress -->
+<div class="panoptis-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Personalized Performance Recommendations</h2>
+            <p class="text-secondary small mb-0" id="rec-system-summary">
+                Analyze live system telemetry, root causes, and history for safe, manual optimization steps.
+            </p>
+        </div>
+        <button id="rec-generate-btn" class="btn btn-accent">
+            <i class="bi bi-lightbulb-fill me-1"></i> Analyze &amp; Generate Recommendations
+        </button>
+    </div>
+    <div id="rec-progress-box" class="mt-3 d-none">
+        <div class="d-flex justify-content-between small mb-1">
+            <span id="rec-stage-label" class="text-info">Collecting cached system metrics...</span>
+            <span id="rec-stage-step" class="text-secondary">Step 1 / 5</span>
+        </div>
+        <div class="progress" style="height: 8px; background: #0B0F19;">
+            <div id="rec-progress-bar" class="progress-bar bg-info progress-bar-striped progress-bar-animated" style="width: 20%"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="panoptis-card mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <select id="filter-status" class="form-select form-select-sm">
+                <option value="active">Active Recommendations</option>
+                <option value="completed">User Completed</option>
+                <option value="resolved">Verified Resolved</option>
+                <option value="dismissed">Dismissed</option>
+                <option value="all">All Statuses</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select id="filter-priority" class="form-select form-select-sm">
+                <option value="all">All Priorities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="informational">Healthy / Informational</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select id="filter-category" class="form-select form-select-sm">
+                <option value="all">All Categories</option>
+                <option value="memory">Memory</option>
+                <option value="cpu">CPU</option>
+                <option value="storage">Storage</option>
+                <option value="disk">Disk I/O</option>
+                <option value="startup">Startup</option>
+                <option value="network">Network</option>
+                <option value="background">Background Apps</option>
+                <option value="combined">Combined</option>
+                <option value="hardware">Hardware</option>
+                <option value="healthy">Healthy</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendation Cards + Resource Chart -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div id="rec-cards-container" class="d-flex flex-column gap-3">
+            <div class="panoptis-card text-secondary small">
+                Click "Analyze &amp; Generate Recommendations" to evaluate your system.
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panoptis-card h-100">
+            <h3 class="h6 fw-semibold mb-3">Resource Contribution</h3>
+            <div style="height: 260px;"><canvas id="recProcessChart"></canvas></div>
+            <div class="small text-secondary mt-2">Top memory-consuming processes from shared monitoring cache.</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendation History -->
+<div class="panoptis-card">
+    <h3 class="h6 fw-semibold mb-3">Recommendation History</h3>
+    <div class="table-responsive">
+        <table class="table table-dark-custom table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Last Observed</th>
+                    <th>Recommendation</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Validation</th>
+                </tr>
+            </thead>
+            <tbody id="rec-history-body"></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/recommendations.js') }}"></script>
+{% endblock %}

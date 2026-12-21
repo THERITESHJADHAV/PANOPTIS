@@ -30,9 +30,14 @@
             <a class="nav-link {% if active_page == 'assistant' %}active{% endif %}" href="/assistant">
                 <i class="bi bi-stars"></i> AI Assistant
             </a>
-            <a class="nav-link {% if active_page == 'rca' %}active{% endif %}" href="/rca">
+            <a class="nav-link {% if active_page in ('rca', 'recommendations') %}active{% endif %}" href="/rca">
                 <i class="bi bi-diagram-3-fill"></i> Root Cause Analysis
             </a>
+            <div class="sidebar-subnav">
+                <a class="nav-link {% if active_page == 'recommendations' %}active{% endif %}" href="/recommendations">
+                    <i class="bi bi-lightbulb-fill"></i> AI Recommendations
+                </a>
+            </div>
 
             <div class="nav-section-label">Diagnostics</div>
             <a class="nav-link {% if active_page == 'storage' %}active{% endif %}" href="/storage">
@@ -101,6 +106,9 @@
             <a class="nav-link" href="/"><i class="bi bi-grid-1x2-fill"></i> Overview</a>
             <a class="nav-link" href="/assistant"><i class="bi bi-stars"></i> AI Assistant</a>
             <a class="nav-link" href="/rca"><i class="bi bi-diagram-3-fill"></i> Root Cause Analysis</a>
+            <div class="sidebar-subnav">
+                <a class="nav-link" href="/recommendations"><i class="bi bi-lightbulb-fill"></i> AI Recommendations</a>
+            </div>
             <a class="nav-link" href="/storage"><i class="bi bi-hdd-fill"></i> Storage</a>
             <a class="nav-link" href="/performance"><i class="bi bi-speedometer2"></i> Performance</a>
             <a class="nav-link" href="/processes"><i class="bi bi-cpu-fill"></i> Processes</a>

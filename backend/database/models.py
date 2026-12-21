@@ -141,3 +141,70 @@ class ApplicationSetting(db.Model):
             "setting_name": self.setting_name,
             "setting_value": self.setting_value,
         }
+
+
+class Recommendation(db.Model):
+    """Stores deduplicated AI/rule-based recommendations and their lifecycle status."""
+
+    __tablename__ = "recommendations"
+
+    id = db.Column(db.Integer, primary_key=True)
+    recommendation_key = db.Column(db.String(100), nullable=False, index=True)
+    title = db.Column(db.String(200), nullable=False)
+    category = db.Column(db.String(64), nullable=False, index=True)
+    priority = db.Column(db.String(32), nullable=False, index=True)
+    evidence_score = db.Column(db.Integer, nullable=False, default=0)
+    estimated_impact = db.Column(db.String(32), nullable=False, default="medium")
+    difficulty = db.Column(db.String(32), nullable=False, default="easy")
+    reason = db.Column(db.Text, nullable=False, default="")
+    expected_benefit = db.Column(db.Text, nullable=False, default="")
+    suggested_actions_json = db.Column(db.Text, nullable=False, default="[]")
+    supporting_evidence_json = db.Column(db.Text, nullable=False, default="[]")
+    baseline_metrics_json = db.Column(db.Text, nullable=True)
+    latest_metrics_json = db.Column(db.Text, nullable=True)
+    validation_summary = db.Column(db.Text, nullable=True)
+    status = db.Column(db.String(32), nullable=False, default="active", index=True)
+    source = db.Column(db.String(32), nullable=False, default="rule_based")
+    related_investigation_id = db.Column(
+        db.Integer, db.ForeignKey("investigations.id", ondelete="SET NULL"), nullable=True
+    )
+    first_detected_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
+    last_observed_at = db.Column(db.DateTime, nullable=False, default=_utcnow)
+    completed_at = db.Column(db.DateTime, nullable=True)
+    dismissed_at = db.Column(db.DateTime, nullable=True)
+    resolved_at = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self) -> dict:
+        def _load(raw, fallback):
+            if not raw:
+                return fallback
+            try:
+                return json.loads(raw)
+            except json.JSONDecodeError:
+                return fallback
+
+        return {
+            "id": self.id,
+            "recommendation_key": self.recommendation_key,
+            "title": self.title,
+            "category": self.category,
+            "priority": self.priority,
+            "evidence_score": self.evidence_score,
+            "estimated_impact": self.estimated_impact,
+            "difficulty": self.difficulty,
+            "reason": self.reason,
+            "expected_benefit": self.expected_benefit,
+            "suggested_actions": _load(self.suggested_actions_json, []),
+            "supporting_evidence": _load(self.supporting_evidence_json, []),
+            "baseline_metrics": _load(self.baseline_metrics_json, {}),
+            "latest_metrics": _load(self.latest_metrics_json, {}),
+            "validation_summary": self.validation_summary,
+            "status": self.status,
+            "source": self.source,
+            "related_investigation_id": self.related_investigation_id,
+            "first_detected_at": self.first_detected_at.isoformat() if self.first_detected_at else None,
+            "last_observed_at": self.last_observed_at.isoformat() if self.last_observed_at else None,
+            "completed_at": self.completed_at.isoformat() if self.completed_at else None,
+            "dismissed_at": self.dismissed_at.isoformat() if self.dismissed_at else None,
+            "resolved_at": self.resolved_at.isoformat() if self.resolved_at else None,
+        }
