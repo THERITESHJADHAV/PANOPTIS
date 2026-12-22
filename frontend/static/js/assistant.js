@@ -85,7 +85,11 @@ document.addEventListener("DOMContentLoaded", () => {
             const res = await fetch("/api/assistant/chat/stream", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: trimmed, conversation_id: conversationId })
+                body: JSON.stringify({
+                    message: trimmed,
+                    conversation_id: conversationId,
+                    explanation_mode: window.PanoptisMode ? window.PanoptisMode.getMode() : "beginner"
+                })
             });
 
             if (!res.ok || !res.body) {

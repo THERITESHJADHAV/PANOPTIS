@@ -2,6 +2,17 @@
 {% block page_heading %}Startup Applications (Read-Only){% endblock %}
 
 {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="small text-secondary mb-0"
+       data-beginner="These applications are configured to open automatically when Windows starts. PANOPTIS only reads this list and never changes your settings."
+       data-technical="Read-only inspection of HKCU/HKLM Run &amp; RunOnce registry keys and Windows Startup folders (60s cache).">
+       These applications are configured to open automatically when Windows starts. PANOPTIS only reads this list and never changes your settings.
+    </p>
+    <button type="button" class="btn btn-sm btn-outline-info ms-2 flex-shrink-0" data-help-feature="startup">
+        <i class="bi bi-question-circle me-1"></i>Help
+    </button>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-md-4"><div class="panoptis-card"><div class="metric-label">Total Entries</div><div class="metric-value" id="st-total">--</div></div></div>
     <div class="col-md-4"><div class="panoptis-card"><div class="metric-label">Missing Executables</div><div class="metric-value text-warning" id="st-missing">--</div></div></div>

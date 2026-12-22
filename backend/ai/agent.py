@@ -6,6 +6,7 @@ import time
 import uuid
 
 from config import Config
+from backend.ai.explanation_service import normalize_mode
 from backend.ai.gemini_client import GeminiClient, GeminiClientError
 from backend.ai.tool_definitions import execute_approved_tool, get_gemini_tools
 from backend.ai.response_formatter import format_investigation_report
@@ -150,10 +151,12 @@ class PanoptisAgent:
         user_query: str,
         conversation_id: str | None = None,
         on_event=None,
+        explanation_mode: str = "beginner",
     ) -> dict:
         """Run a full read-only AI investigation and persist the report to SQLite."""
         from google.genai import types
 
+        mode = normalize_mode(explanation_mode)
         conv_id = conversation_id or str(uuid.uuid4())
         start_time = time.monotonic()
 
@@ -179,10 +182,30 @@ class PanoptisAgent:
                 limitations=[],
             )
             report["fast_path"] = True
+            report["explanation_mode"] = mode
+            report["views"] = {
+                "beginner": {
+                    "title": fast["title"],
+                    "summary": fast["summary"] + " (Measured directly from your live system.)",
+                },
+                "technical": {
+                    "title": fast["title"],
+                    "summary": f"{fast['summary']} [Source: MonitoringService cache; fast-path template]",
+                },
+            }
             return self._persist_investigation(user_query, conv_id, report, fast["evidence"])
 
         if on_event:
             on_event({"type": "stage", "stage": "Selecting diagnostic tools with Gemini..."})
+
+        mode_instruction = (
+            "\n\nEXPLANATION MODE: BEGINNER. Use simple, everyday English, short sentences, "
+            "avoid unexplained jargon, explain what technical terms mean, and give safe manual suggestions."
+            if mode == "beginner"
+            else "\n\nEXPLANATION MODE: TECHNICAL. Use accurate OS/hardware terminology, exact measurements "
+            "and units, supporting/contradictory evidence, and measurement limitations."
+        )
+        system_prompt = PANOPTIS_SYSTEM_INSTRUCTION + mode_instruction
 
         contents: list = [
             types.Content(role="user", parts=[types.Part.from_text(text=user_query)])
@@ -202,7 +225,7 @@ class PanoptisAgent:
             response = self.client.generate(
                 contents=contents,
                 tools=self.tools,
-                system_instruction=PANOPTIS_SYSTEM_INSTRUCTION,
+                system_instruction=system_prompt,
             )
 
             function_calls = getattr(response, "function_calls", None) or []
@@ -271,7 +294,7 @@ class PanoptisAgent:
                 final_resp = self.client.generate(
                     contents=contents,
                     tools=None,
-                    system_instruction=PANOPTIS_SYSTEM_INSTRUCTION,
+                    system_instruction=system_prompt,
                 )
                 final_text = getattr(final_resp, "text", "") or ""
                 break
@@ -283,4 +306,5 @@ class PanoptisAgent:
             tools_used=tools_used,
             limitations=limitations,
         )
+        report["explanation_mode"] = mode
         return self._persist_investigation(user_query, conv_id, report, evidence_records)

@@ -5,10 +5,19 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
         <h2 class="h4 mb-1 fw-bold">Welcome to PANOPTIS</h2>
-        <p class="text-secondary mb-0">Real-time read-only PC diagnostics &amp; AI-powered investigation</p>
+        <p class="text-secondary mb-0"
+           data-beginner="Your computer's live health summary in plain English."
+           data-technical="Real-time read-only telemetry from MonitoringService (1s CPU/RAM/Net, 2.5s processes, 10s disks).">
+           Your computer's live health summary in plain English.
+        </p>
     </div>
-    <div id="health-pill" class="badge rounded-pill px-3 py-2 health-badge-good">
-        Checking system health...
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-outline-info" data-help-feature="dashboard">
+            <i class="bi bi-question-circle me-1"></i>What does this mean?
+        </button>
+        <div id="health-pill" class="badge rounded-pill px-3 py-2 health-badge-good">
+            Checking system health...
+        </div>
     </div>
 </div>
 
@@ -22,6 +31,7 @@
             </div>
             <div class="metric-value" id="cpu-percent">--%</div>
             <div class="small text-secondary mt-1" id="cpu-cores">Loading cores...</div>
+            <div class="small text-secondary mt-1" data-beginner="Your processor's current workload." data-technical="Aggregate logical CPU utilization (1s sample).">Your processor's current workload.</div>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
@@ -32,6 +42,7 @@
             </div>
             <div class="metric-value" id="ram-percent">--%</div>
             <div class="small text-secondary mt-1" id="ram-detail">Loading memory...</div>
+            <div class="small text-secondary mt-1" data-beginner="Temporary workspace for open apps." data-technical="Allocated physical RAM working set.">Temporary workspace for open apps.</div>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
@@ -42,6 +53,7 @@
             </div>
             <div class="metric-value" id="disk-percent">--%</div>
             <div class="small text-secondary mt-1" id="disk-detail">Loading drives...</div>
+            <div class="small text-secondary mt-1" data-beginner="Permanent space for files and apps." data-technical="Mounted logical volume capacity.">Permanent space for files and apps.</div>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
@@ -52,6 +64,7 @@
             </div>
             <div class="metric-value" id="uptime-value">--</div>
             <div class="small text-secondary mt-1" id="battery-detail">Checking power...</div>
+            <div class="small text-secondary mt-1" data-beginner="Time since last full restart." data-technical="Elapsed time since OS kernel boot.">Time since last full restart.</div>
         </div>
     </div>
 </div>
@@ -60,14 +73,16 @@
 <div class="row g-3 mb-4">
     <div class="col-lg-4">
         <div class="panoptis-card h-100">
-            <h3 class="h6 fw-semibold mb-3">CPU Utilization Trend</h3>
-            <div style="height: 210px;"><canvas id="overviewCpuChart"></canvas></div>
+            <h3 class="h6 fw-semibold mb-1" data-beginner="Processor Activity Over Time" data-technical="CPU Utilization (%) Over Sampled Interval">Processor Activity Over Time</h3>
+            <div class="small text-secondary mb-2" data-beginner="Shows how busy your processor has been recently." data-technical="1s non-blocking samples; alert thresholds: 75% high, 90% critical.">Shows how busy your processor has been recently.</div>
+            <div style="height: 200px;"><canvas id="overviewCpuChart"></canvas></div>
         </div>
     </div>
     <div class="col-lg-4">
         <div class="panoptis-card h-100">
-            <h3 class="h6 fw-semibold mb-3">RAM Utilization Trend</h3>
-            <div style="height: 210px;"><canvas id="overviewRamChart"></canvas></div>
+            <h3 class="h6 fw-semibold mb-1" data-beginner="Memory Used by Your Apps" data-technical="Physical Memory Utilization (%) Over Sampled Interval">Memory Used by Your Apps</h3>
+            <div class="small text-secondary mb-2" data-beginner="Shows how much temporary workspace your open apps are using." data-technical="Physical RAM working set; alert thresholds: 80% high, 90% critical.">Shows how much temporary workspace your open apps are using.</div>
+            <div style="height: 200px;"><canvas id="overviewRamChart"></canvas></div>
         </div>
     </div>
     <div class="col-lg-4">

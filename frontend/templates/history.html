@@ -3,6 +3,16 @@
 
 {% block content %}
 <div class="panoptis-card mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="small text-secondary"
+             data-beginner="A saved log of your past AI questions and system checks. Deleting items here never affects Windows files."
+             data-technical="SQLite-persisted Investigation &amp; InvestigationEvidence records. Reopening derives dual-mode views without altering saved telemetry.">
+             A saved log of your past AI questions and system checks. Deleting items here never affects Windows files.
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-info ms-2 flex-shrink-0" data-help-feature="history">
+            <i class="bi bi-question-circle me-1"></i>Help
+        </button>
+    </div>
     <div class="row g-2 align-items-center">
         <div class="col-md-6">
             <input type="text" id="history-search" class="form-control" placeholder="Search past investigations...">

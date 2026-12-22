@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let procChart = null;
     let isRunning = false;
+    let cachedRecs = [];
 
     function priorityBadge(priority) {
         const map = {
@@ -83,22 +84,20 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    async function loadRecommendations() {
-        const params = new URLSearchParams({
-            status: filterStatus.value,
-            priority: filterPriority.value,
-            category: filterCategory.value
-        });
-        const res = await fetch(`/api/recommendations?${params.toString()}`);
-        const data = await res.json();
-        const recs = data.recommendations || [];
-
+    function renderRecCards(recs) {
+        const mode = window.PanoptisMode ? window.PanoptisMode.getMode() : "beginner";
         if (!recs.length) {
             cardsBox.innerHTML = `<div class="panoptis-card text-secondary small">No recommendations match the selected filters.</div>`;
             return;
         }
 
         cardsBox.innerHTML = recs.map(r => {
+            const view = (r.views && r.views[mode]) || {};
+            const displayTitle = view.title || r.title;
+            const displayReason = view.reason || r.reason;
+            const displayBenefit = view.expected_benefit || r.expected_benefit;
+            const altLabel = mode === "beginner" ? "View technical details" : "Explain simply";
+            const altView = (r.views && r.views[mode === "beginner" ? "technical" : "beginner"]) || {};
             const evHtml = (r.supporting_evidence || []).map(e =>
                 `<li><strong>${escapeHtml(e.metric)}:</strong> ${escapeHtml(String(e.value))} ${escapeHtml(e.unit || "")}</li>`
             ).join("");
@@ -120,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="panoptis-card">
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                         <div>
-                            <h3 class="h6 fw-bold mb-1">${escapeHtml(r.title)}</h3>
+                            <h3 class="h6 fw-bold mb-1">${escapeHtml(displayTitle)}</h3>
                             <div class="small text-secondary">
                                 Category: <span class="text-light">${escapeHtml(r.category)}</span> ·
                                 Impact: <span class="text-light">${escapeHtml(r.estimated_impact)}</span> ·
@@ -134,19 +133,20 @@ document.addEventListener("DOMContentLoaded", () => {
                         </div>
                     </div>
 
-                    <p class="small mb-2">${escapeHtml(r.reason)}</p>
+                    <p class="small mb-2">${escapeHtml(displayReason)}</p>
                     <div class="small fw-semibold text-success mb-1">Suggested Manual Actions</div>
                     <ul class="small mb-2">${actionsHtml}</ul>
-                    <div class="small text-secondary mb-2"><strong>Expected benefit:</strong> ${escapeHtml(r.expected_benefit)}</div>
+                    <div class="small text-secondary mb-2"><strong>Expected benefit:</strong> ${escapeHtml(displayBenefit)}</div>
                     ${validationBanner}
 
                     <div class="mt-2">
                         <button class="btn btn-link btn-sm text-decoration-none px-0 text-info" type="button" data-bs-toggle="collapse" data-bs-target="#${expId}">
-                            Why am I seeing this recommendation?
+                            Why am I seeing this recommendation? (${altLabel})
                         </button>
                         <div class="collapse mt-1" id="${expId}">
                             <div class="bg-dark p-2 rounded small">
                                 <div class="text-secondary mb-1">Source: <strong>${escapeHtml(r.source)}</strong> · First detected: ${new Date(r.first_detected_at).toLocaleString()}</div>
+                                ${altView.reason ? `<div class="text-light mb-1"><em>${altLabel}:</em> ${escapeHtml(altView.reason)}</div>` : ""}
                                 <ul class="mb-0">${evHtml}</ul>
                             </div>
                         </div>
@@ -168,6 +168,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 await refreshAll();
             });
         });
+    }
+
+    async function loadRecommendations() {
+        const params = new URLSearchParams({
+            status: filterStatus.value,
+            priority: filterPriority.value,
+            category: filterCategory.value
+        });
+        const res = await fetch(`/api/recommendations?${params.toString()}`);
+        const data = await res.json();
+        cachedRecs = data.recommendations || [];
+        renderRecCards(cachedRecs);
     }
 
     async function loadHistory() {
@@ -236,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
     filterStatus.addEventListener("change", loadRecommendations);
     filterPriority.addEventListener("change", loadRecommendations);
     filterCategory.addEventListener("change", loadRecommendations);
+    window.addEventListener("panoptis:modechange", () => renderRecCards(cachedRecs));
 
     refreshAll();
 });

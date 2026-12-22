@@ -2,6 +2,40 @@
 {% block page_heading %}Settings &amp; Security Policy{% endblock %}
 
 {% block content %}
+<div class="panoptis-card mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="h6 fw-semibold mb-0">Default Explanation Mode</h3>
+        <button type="button" class="btn btn-sm btn-outline-info" data-help-feature="settings">
+            <i class="bi bi-question-circle me-1"></i>Help
+        </button>
+    </div>
+    <p class="small text-secondary mb-3"
+       data-beginner="Choose whether PANOPTIS explains your PC in everyday language or technical detail. Changing this updates all pages immediately."
+       data-technical="Global presentation preference persisted in SQLite ApplicationSetting ('explanation_mode') and synced via localStorage.">
+       Choose whether PANOPTIS explains your PC in everyday language or technical detail. Changing this updates all pages immediately.
+    </p>
+    <div class="row g-2">
+        <div class="col-md-6">
+            <label class="panoptis-card d-block h-100" style="cursor:pointer;">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="defaultModeRadio" id="setting-mode-beginner" value="beginner">
+                    <span class="form-check-label fw-semibold"><i class="bi bi-mortarboard-fill me-1 text-info"></i>Beginner Mode</span>
+                </div>
+                <div class="small text-secondary mt-1">Simple, everyday English with relatable examples and clear next steps.</div>
+            </label>
+        </div>
+        <div class="col-md-6">
+            <label class="panoptis-card d-block h-100" style="cursor:pointer;">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="defaultModeRadio" id="setting-mode-technical" value="technical">
+                    <span class="form-check-label fw-semibold"><i class="bi bi-terminal-fill me-1 text-primary"></i>Technical Mode</span>
+                </div>
+                <div class="small text-secondary mt-1">Accurate OS/hardware terminology, exact units, sampling intervals, thresholds, and limitations.</div>
+            </label>
+        </div>
+    </div>
+</div>
+
 <div class="row g-3">
     <div class="col-lg-6">
         <div class="panoptis-card h-100">
@@ -106,6 +140,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     loadSettings();
+
+    function syncModeRadios() {
+        const m = window.PanoptisMode ? window.PanoptisMode.getMode() : "beginner";
+        document.getElementById("setting-mode-beginner").checked = m === "beginner";
+        document.getElementById("setting-mode-technical").checked = m === "technical";
+    }
+    syncModeRadios();
+    document.getElementById("setting-mode-beginner").addEventListener("change", () => window.PanoptisMode && window.PanoptisMode.setMode("beginner"));
+    document.getElementById("setting-mode-technical").addEventListener("change", () => window.PanoptisMode && window.PanoptisMode.setMode("technical"));
+    window.addEventListener("panoptis:modechange", syncModeRadios);
 });
 </script>
 {% endblock %}

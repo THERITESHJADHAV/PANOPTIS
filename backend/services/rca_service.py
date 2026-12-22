@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from config import Config
+from backend.ai.explanation_service import derive_dual_rca_views
 from backend.ai.gemini_client import GeminiClient, GeminiClientError
 from backend.ai.rca_engine import analyze_root_causes
 from backend.database.db import db
@@ -248,6 +249,7 @@ class RCAService:
                     "duration_ms": duration_ms,
                     "investigation_timestamp": timestamp_iso,
                 }
+                final_report["views"] = derive_dual_rca_views(final_report)
 
                 # Persist to Investigation history safely
                 try:

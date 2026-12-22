@@ -82,8 +82,22 @@
                 </button>
                 <h1 class="h6 mb-0 fw-semibold">{% block page_heading %}System Overview{% endblock %}</h1>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="readonly-pill">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="d-flex align-items-center gap-2 me-1">
+                    <span class="fw-semibold text-light d-none d-md-inline" style="font-size: 0.95rem;">Explanation Mode:</span>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Explanation Mode">
+                        <button type="button" id="mode-btn-beginner" class="btn btn-accent active" aria-pressed="true" title="Simple, everyday explanations">
+                            <i class="bi bi-mortarboard-fill me-1"></i>Beginner
+                        </button>
+                        <button type="button" id="mode-btn-technical" class="btn btn-outline-secondary" aria-pressed="false" title="Detailed OS & hardware metrics">
+                            <i class="bi bi-terminal-fill me-1"></i>Technical
+                        </button>
+                    </div>
+                </div>
+                <button type="button" id="open-glossary-btn" class="btn btn-sm btn-outline-info" title="Open Terminology Glossary">
+                    <i class="bi bi-book me-1"></i><span class="d-none d-sm-inline">Glossary</span>
+                </button>
+                <span class="readonly-pill d-none d-sm-inline-flex">
                     <i class="bi bi-shield-check"></i> Strictly Read-Only
                 </span>
             </div>
@@ -120,8 +134,29 @@
     </div>
 </div>
 
+<!-- Contextual Help & Glossary Modal -->
+<div class="modal fade" id="panoptisHelpModal" tabindex="-1" aria-labelledby="panoptisHelpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content bg-dark text-light border border-secondary border-opacity-25">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title" id="panoptisHelpModalLabel">What does this mean?</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="help-feature-section" class="panoptis-card mb-3 small"></div>
+                <div class="mb-2 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-semibold">Terminology Glossary</h6>
+                    <input type="text" id="glossary-search-input" class="form-control form-control-sm w-50" placeholder="Search terms (e.g. RAM, PID, Paging)...">
+                </div>
+                <div id="glossary-terms-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/mode.js') }}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

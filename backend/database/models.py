@@ -207,4 +207,24 @@ class Recommendation(db.Model):
             "completed_at": self.completed_at.isoformat() if self.completed_at else None,
             "dismissed_at": self.dismissed_at.isoformat() if self.dismissed_at else None,
             "resolved_at": self.resolved_at.isoformat() if self.resolved_at else None,
+            "views": {
+                "beginner": {
+                    "title": self.title,
+                    "reason": self.reason,
+                    "expected_benefit": self.expected_benefit,
+                    "priority_label": {
+                        "critical": "Urgent",
+                        "high": "Important",
+                        "medium": "Helpful",
+                        "low": "Optional",
+                        "informational": "All Good",
+                    }.get(self.priority, self.priority),
+                },
+                "technical": {
+                    "title": self.title,
+                    "reason": f"{self.reason} [Category: {self.category} | Evidence Score: {self.evidence_score}/100 | Source: {self.source}]",
+                    "expected_benefit": f"{self.expected_benefit} (Estimated impact: {self.estimated_impact}, Difficulty: {self.difficulty})",
+                    "priority_label": self.priority.upper(),
+                },
+            },
         }

@@ -6,11 +6,16 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h2 class="h5 fw-bold mb-1">AI Root Cause Analysis (RCA)</h2>
-            <p class="text-secondary small mb-0">
-                Correlates CPU, RAM, disk, network, processes, and startup data to rank the most likely performance bottleneck.
+            <p class="text-secondary small mb-0"
+               data-beginner="Finds the main reason your PC may feel slow and explains it in plain English."
+               data-technical="Correlates CPU, RAM, disk I/O, network, processes, and 60s rolling history using rule-based scoring + Gemini reasoning.">
+                Finds the main reason your PC may feel slow and explains it in plain English.
             </p>
         </div>
         <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-info btn-sm" data-help-feature="rca">
+                <i class="bi bi-question-circle me-1"></i>Help
+            </button>
             <button id="rca-analyze-btn" class="btn btn-accent">
                 <i class="bi bi-activity me-1"></i> Analyze System Performance
             </button>
@@ -61,7 +66,11 @@
             <div class="panoptis-card h-100">
                 <h4 class="h6 fw-semibold mb-3">Root Cause Ranking (Evidence Score / 100)</h4>
                 <div style="height: 230px;"><canvas id="rcaRankingChart"></canvas></div>
-                <div class="small text-secondary mt-2">Rule-based evidence scores (not statistical probabilities).</div>
+                <div class="small text-secondary mt-2"
+                     data-beginner="Higher bars mean stronger signs that this part of your PC is under stress."
+                     data-technical="Rule-based evidence scores (0-100, non-probabilistic heuristic).">
+                     Higher bars mean stronger signs that this part of your PC is under stress.
+                </div>
             </div>
         </div>
         <div class="col-lg-6">

@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let rankingChart = null;
     let processChart = null;
     let isRunning = false;
+    let lastReport = null;
 
     function severityStyle(sev) {
         const map = {
@@ -145,13 +146,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderReport(report) {
+        lastReport = report;
         resultsBox.classList.remove("d-none");
         refreshBtn.classList.remove("d-none");
 
+        const mode = window.PanoptisMode ? window.PanoptisMode.getMode() : "beginner";
+        const views = report.views || {};
+        const activeView = views[mode] || {};
+
         const p = report.primary_root_cause || {};
-        document.getElementById("rca-primary-title").textContent = p.title || "Root Cause Analysis";
-        document.getElementById("rca-primary-explanation").textContent = p.explanation || report.summary || "";
-        document.getElementById("rca-score-badge").textContent = `Evidence Score: ${p.evidence_score ?? 0}/100`;
+        document.getElementById("rca-primary-title").textContent = activeView.title || p.title || "Root Cause Analysis";
+        document.getElementById("rca-primary-explanation").textContent = activeView.summary || p.explanation || report.summary || "";
+        document.getElementById("rca-score-badge").textContent = activeView.score_label || `Evidence Score: ${p.evidence_score ?? 0}/100`;
 
         const sevBadge = document.getElementById("rca-severity-badge");
         const st = severityStyle(p.severity);
@@ -241,6 +247,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     analyzeBtn.addEventListener("click", () => startAnalysis(false));
     refreshBtn.addEventListener("click", () => startAnalysis(true));
+    window.addEventListener("panoptis:modechange", () => {
+        if (lastReport) renderReport(lastReport);
+    });
 
     // Load latest cached RCA result on page open if available
     fetch("/api/rca/latest")

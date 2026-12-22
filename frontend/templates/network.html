@@ -2,6 +2,17 @@
 {% block page_heading %}Network Monitoring (Read-Only){% endblock %}
 
 {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="small text-secondary mb-0"
+       data-beginner="Shows how much data your computer is sending and receiving. This measures current activity, not your maximum internet plan speed."
+       data-technical="Cumulative net_io_counters and interface link speeds (no packet inspection; 1s stats cache, 15s interface cache).">
+       Shows how much data your computer is sending and receiving. This measures current activity, not your maximum internet plan speed.
+    </p>
+    <button type="button" class="btn btn-sm btn-outline-info ms-2 flex-shrink-0" data-help-feature="network">
+        <i class="bi bi-question-circle me-1"></i>Help
+    </button>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-md-3"><div class="panoptis-card"><div class="metric-label">Bytes Sent</div><div class="metric-value text-info" id="net-sent">--</div></div></div>
     <div class="col-md-3"><div class="panoptis-card"><div class="metric-label">Bytes Received</div><div class="metric-value text-primary" id="net-recv">--</div></div></div>

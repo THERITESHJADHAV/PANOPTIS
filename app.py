@@ -8,6 +8,7 @@ from backend.services.monitoring_service import monitoring_service
 from backend.routes.dashboard_routes import dashboard_bp
 from backend.routes.system_routes import system_bp
 from backend.routes.assistant_routes import assistant_bp
+from backend.routes.explanation_routes import explanation_bp
 from backend.routes.history_routes import history_bp
 from backend.routes.rca_routes import rca_bp
 from backend.routes.recommendation_routes import recommendations_bp
@@ -36,6 +37,7 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(system_bp)
     app.register_blueprint(assistant_bp)
+    app.register_blueprint(explanation_bp)
     app.register_blueprint(history_bp)
     app.register_blueprint(rca_bp)
     app.register_blueprint(recommendations_bp)

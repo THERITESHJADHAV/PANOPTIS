@@ -3,6 +3,16 @@
 
 {% block content %}
 <div class="panoptis-card mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="small text-secondary"
+             data-beginner="Ask any question about your PC in everyday English—PANOPTIS checks real numbers before answering."
+             data-technical="Gemini Function Calling orchestrator restricted to the 17-tool read-only TOOL_REGISTRY allowlist.">
+             Ask any question about your PC in everyday English—PANOPTIS checks real numbers before answering.
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-info ms-2 flex-shrink-0" data-help-feature="assistant">
+            <i class="bi bi-question-circle me-1"></i>Help
+        </button>
+    </div>
     <div class="d-flex flex-wrap gap-2 mb-3">
         <button class="quick-prompt-btn" data-prompt="Why is my C drive full?">Why is my C drive full?</button>
         <button class="quick-prompt-btn" data-prompt="What is consuming my RAM?">What is consuming my RAM?</button>
